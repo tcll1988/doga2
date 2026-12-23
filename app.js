@@ -33,6 +33,9 @@
   const trackName = number => number <= 35 ? String(number) : number <= 37 ? '36.37' : number <= 39 ? '38.39' : number <= 41 ? '40.41' : number <= 43 ? '42.43' : '44.45';
   const lesson = () => lessons[lessonId - 1];
   const countAnswered = id => lessons[id-1].questions.filter(q => getAnswer(id,q.number)).length;
+  const Tap = window.Tap || { setup() {}, stop() {}, changeRate() {}, scriptHtml: () => null, textHtml: () => null, lineAttr: () => '' };
+  // Tap to hear (tap.js): after answering, press a word or a sentence of the script.
+  Tap.setup({ rate:()=>Number($('#speed-select').value), pauseMain:()=>{ if (!audio.paused) audio.pause(); } });
   // Navigation and page rendering
   function parseHash() {
     if (location.hash === '#intro') { lessonId = 0; tab = 'words'; return; }
@@ -137,7 +140,7 @@
 
   // Listening questions and feedback
   function scriptDisclosure(q, open=false) {
-    return `<details class="transcript-detail" ${open?'open':''}><summary>聴解原文を見る</summary><div class="answer-script" lang="zh-CN">${escape(q.script)}</div></details>`;
+    return `<details class="transcript-detail" ${open?'open':''}><summary>聴解原文を見る</summary><div class="answer-script" lang="zh-CN">${Tap.scriptHtml(`${lessonId}-${q.number}`,q.script,trackUrl(lessonId,'l',trackName(q.number))) || escape(q.script)}</div></details>`;
   }
   function feedbackMarkup(q, saved) {
     if (!saved) return '';
@@ -155,6 +158,10 @@
     const incorrect = selected && !correct;
     const label = q.type==='trueFalse' ? (key==='true' ? '○' : '×') : key;
     const language = q.type==='trueFalse' ? 'ja' : 'zh-CN';
+    // Answered Chinese choices are no longer buttons: their words can be pressed to hear.
+    if (saved && q.type!=='trueFalse') return `<div class="choice ${selected?'selected':''} ${correct?'correct':''} ${incorrect?'incorrect':''}">
+      <span class="choice-key">${label}</span><span lang="${language}">${Tap.textHtml(`${lessonId}-${q.number}`,key,value) || escape(value)}</span>
+    </div>`;
 
     return `<button type="button" class="choice ${selected?'selected':''} ${correct?'correct':''} ${incorrect?'incorrect':''}"
         data-answer="${escape(key)}" data-question="${q.number}" aria-pressed="${selected}" ${saved?'disabled':''}>
@@ -178,7 +185,7 @@
         <span class="question-number">${String(q.number).padStart(2,'0')}</span>
         <span class="question-type">${typeLabel}</span>${playButton}
       </div>
-      ${q.statement ? `<p class="statement" lang="zh-CN">${escape(q.statement)}</p>` : ''}
+      ${q.statement ? `<p class="statement" lang="zh-CN">${(saved && Tap.textHtml(`${lessonId}-${q.number}`,'statement',q.statement)) || escape(q.statement)}</p>` : ''}
       <div class="choices" role="group" aria-label="第${q.number}問の解答">
         ${choices.map(([key,value]) => renderChoice(q,key,value,saved)).join('')}
       </div>
@@ -236,6 +243,7 @@
     if (stat && stat.textContent.includes('解答済み')) stat.textContent=`解答済み ${countAnswered(lessonId)} / ${lesson().questions.length} · 正解 ${countCorrect(lessonId)}`;
   }
   function render() {
+    Tap.stop();
     if (!lessons.length) { content.textContent = '教材データを読み込めませんでした。'; return; }
     renderNav(); renderHeader(); updateHash();
     content.innerHTML = lessonId === 0 ? renderIntro() : ({words:renderWords,practice:renderPractice})[tab]();
@@ -316,6 +324,7 @@
       const card=questionRetryButton.closest('.question-card');
       const parent=card.parentElement;
       const grouped=Boolean(card.closest('.question-group'));
+      Tap.stop();
       clearAnswer(lessonId,number);
       card.outerHTML=renderQuestion(lesson().questions[number-1],grouped);
       updateProgress();
@@ -344,10 +353,10 @@
     if (playButton) play(playButton.dataset.play,playButton.dataset.name,playButton.dataset.title,playButton.dataset.url);
   });
   $('#lesson-select').addEventListener('change',event => {lessonId=event.target.value==='intro'?0:Number(event.target.value);tab='words';segment=1;render();});
-  $('#speed-select').addEventListener('change',event => {audio.playbackRate=Number(event.target.value);});
+  $('#speed-select').addEventListener('change',event => {audio.playbackRate=Number(event.target.value);Tap.changeRate();});
   $('#player-stop').addEventListener('click',stopPlayback);
   $('#player-close').addEventListener('click',()=>{stopPlayback();player.hidden=true;});
-  audio.addEventListener('play',()=>{playbackState='playing';syncPlaybackUI();});
+  audio.addEventListener('play',()=>{Tap.stop();playbackState='playing';syncPlaybackUI();});
   audio.addEventListener('pause',()=>{if(playbackState!=='stopped' && playbackState!=='ended' && playbackState!=='error'){playbackState='paused';syncPlaybackUI();}});
   audio.addEventListener('ended',()=>{playbackState='ended';syncPlaybackUI();});
   audio.addEventListener('error',()=>{playbackState='error';syncPlaybackUI();$('#player-subtitle').textContent='音声を読み込めませんでした。';});

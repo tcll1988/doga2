@@ -86,11 +86,31 @@ def check_lesson(data, path):
     return len(points), len(vocabulary), len(questions)
 
 
+def check_tap(lessons):
+    """Tap-to-hear data: every recording must exist; a changed script only falls back to the plain display."""
+    text = (ROOT / "data" / "tap-data.js").read_text(encoding="utf-8")
+    tap = json.loads(text[text.index("window.TAP_DATA = ") + 18:text.rindex(";")])
+    for word, name in tap["words"].items():
+        path = ROOT / (tap["root"] + (name if "/" in name else tap["tap"] + name) + ".mp3")
+        if not path.is_file() or not path.stat().st_size:
+            fail(f"タップ音声「{word}」のファイルがありません: {path.relative_to(ROOT)}")
+    changed = []
+    for data in lessons:
+        for q in data["questions"]:
+            rows = tap["scripts"].get(f"{data['id']}-{q['number']}", [])
+            joined = "".join(row[0] + "".join(part.split("/")[0] for part in row[1].split("|")) for row in rows)
+            if "".join(joined.split()) != "".join(q["script"].split()):
+                changed.append(f"第{data['id']}課 問{q['number']}")
+    if changed:
+        print("お知らせ: 原文がタップ音声のデータと違うため、次の問題は原文を押しても音が出ません: " + "、".join(changed))
+
+
 def main():
     files = sorted(LESSONS.glob("lesson-*.js"))
     if len(files) != 5:
         fail(f"課ファイルは5個必要です（現在{len(files)}個）")
     ids = []
+    loaded = []
     totals = [0, 0, 0]
     html = (ROOT / "index.html").read_text(encoding="utf-8")
     for path in files:
@@ -100,12 +120,15 @@ def main():
         if data is None:
             continue
         ids.append(data.get("id"))
+        loaded.append(data)
         counts = check_lesson(data, path)
         totals = [a + b for a, b in zip(totals, counts)]
     if ids != [1, 2, 3, 4, 5]:
         fail(f"課番号・ファイル順が一致しません: {ids}")
     if not (ROOT / "assets" / "動画2テキスト.pdf").is_file():
         fail("元教材PDFがありません")
+    if not errors:
+        check_tap(loaded)
     if errors:
         print("教材チェック: 修正が必要です", file=sys.stderr)
         for error in errors:
