@@ -16,7 +16,11 @@
   <script defer src="data/lessons/lesson-05.js"></script>
   <script defer src="data/tap-data.js"></script>
   <script defer src="tap.js"></script>
-  <script defer src="app.js"></script>
+  <link rel="stylesheet" href="review/review.css?v=20270101a">
+  <script defer src="review/lessons.js?v=20270101a"></script>
+  <script defer src="review/write.js?v=20270101a"></script>
+  <script defer src="review/review.js?v=20270101a"></script>
+  <script defer src="app.js?v=20270101a"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">本文へ移動</a>
@@ -32,7 +36,7 @@
       <div class="mobile-lessons"><label for="lesson-select">課を選ぶ</label><select id="lesson-select"></select></div>
       <div class="topline"><span class="eyebrow">HSK 4級 聴解練習</span><a href="assets/動画2テキスト.pdf" target="_blank" rel="noopener" class="source-link">原教材PDF ↗</a></div>
       <section class="lesson-heading"><div><span id="lesson-index" class="lesson-index"></span><h1 id="lesson-title"></h1><p id="lesson-intro"></p></div><div class="heading-stamp" aria-hidden="true"><span>聴</span><span>読</span><span>練</span></div></section>
-      <nav class="tabs" aria-label="学習内容" role="tablist"><button type="button" class="tab" data-tab="words" role="tab" aria-selected="true">表現・単語</button><button type="button" class="tab" data-tab="practice" role="tab" aria-selected="false">聴解練習 <span id="progress-pill"></span></button></nav>
+      <nav class="tabs" aria-label="学習内容" role="tablist"><button type="button" class="tab" data-tab="words" role="tab" aria-selected="true">表現・単語</button><button type="button" class="tab" data-tab="review" role="tab" aria-selected="false">単語練習</button><button type="button" class="tab" data-tab="practice" role="tab" aria-selected="false">聴解練習 <span id="progress-pill"></span></button></nav>
       <div id="content" role="tabpanel" aria-live="polite"></div>
       <footer class="footer">動画中国語② · 日本語で学ぶ中国語 · 学習の進捗はこの端末に保存されます。</footer>
     </main>
@@ -49,7 +53,7 @@
       </div>
       <div class="section-head guide-usage-title"><h2>この教材の使い方</h2><small>初めて使う人へ</small></div>
       <ol class="guide-usage">
-        <li><span class="guide-step">01</span><div><h3>課を選び、表現と単語を聴く</h3><p>第一課から第五課まで選べます。「表現・単語」で中国語と日本語訳を見ながら表現・単語のカードを押して発音を聴きましょう。ピンインは必要なときに表示できます。</p></div></li>
+        <li><span class="guide-step">01</span><div><h3>課を選び、表現と単語を聴く</h3><p>第一課から第五課まで選べます。「単語練習」ではマップ、クイズ、漢字の手書きに挑戦できます。「表現・単語」で中国語と日本語訳を見ながら表現・単語のカードを押して発音を聴きましょう。ピンインは必要なときに表示できます。</p></div></li>
         <li><span class="guide-step">02</span><div><h3>聴解練習で答える</h3><p>第一～第三部分を選び、音声を聴いて小問に答えます。小問は毎回ランダムに並び、同じ音声の２問は一緒に表示されます。カードをもう一度押すと一時停止・再開できます。画面下のプレーヤーで停止と再生速度の変更ができます（初期値は１倍速）。</p></div></li>
         <li><span class="guide-step">03</span><div><h3>結果と原文を確認する</h3><p>正解すると励ましの言葉が表示されます。間違えた場合は正解と聴解原文がすぐに表示され、確認後にその問題だけ再挑戦できます。正解した問題も「聴解原文を見る」で確認できます。解答したあとは、点線の単語を押すとその単語、▶ や文の余白を押すとその文だけを聴けます。</p></div></li>
         <li><span class="guide-step">04</span><div><h3>もう一度練習する</h3><p>「この部分をもう一度」でその部分の解答を消し、順番を変えて挑戦できます。解答状況は使っているブラウザーに保存されます。</p></div></li>

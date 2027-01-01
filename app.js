@@ -37,9 +37,22 @@
   // Tap to hear (tap.js): after answering, press a word or a sentence of the script.
   Tap.setup({ rate:()=>Number($('#speed-select').value), pauseMain:()=>{ if (!audio.paused) audio.pause(); } });
   // Navigation and page rendering
+  let closeReview;
+  function openReview(l, section) {
+    const host = document.getElementById('doga-review');
+    if (!window.DogaReview || !window.DOGA_REVIEW_DATA || !window.DogaWriting) {
+      host.textContent = '単語練習を読み込めませんでした。ページを再読み込みしてください。';
+      return;
+    }
+    closeReview = DogaReview.mount(host, {
+      course: 2, lesson: l.id, tab: section, base: '#lesson-' + l.id + '/review',
+      words: l.vocabulary.map(w => ({ ...w, audio: w.audioUrl || trackUrl(l.id,'t',w.audioTrack) })),
+      expressions: l.points.map((w,i) => ({ ...w, audio: trackUrl(l.id,'p',i+1) }))
+    });
+  }
   function parseHash() {
     if (location.hash === '#intro') { lessonId = 0; tab = 'words'; return; }
-    const match = location.hash.match(/^#lesson-(\d+)(?:\/(words|practice))?$/);
+    const match = location.hash.match(/^#lesson-(\d+)(?:\/(words|practice|review)(?:\/(quiz|write))?)?$/);
     if (match && lessons.some(item => item.id===Number(match[1]))) { lessonId = Number(match[1]); tab = match[2] || 'words'; }
   }
   function updateHash() {
@@ -245,7 +258,16 @@
   function render() {
     Tap.stop();
     if (!lessons.length) { content.textContent = '教材データを読み込めませんでした。'; return; }
+    if (closeReview) { closeReview(); closeReview = null; }
+    const section = location.hash.split('/')[2];
     renderNav(); renderHeader(); updateHash();
+    if (lessonId && tab === 'review') {
+      stopPlayback();
+      player.hidden = true;
+      content.innerHTML = '<section id="doga-review" aria-label="単語練習"></section>';
+      openReview(lesson(), section);
+      return;
+    }
     content.innerHTML = lessonId === 0 ? renderIntro() : ({words:renderWords,practice:renderPractice})[tab]();
     syncPlaybackUI();
   }
@@ -294,6 +316,17 @@
     audio.playbackRate = Number($('#speed-select').value);
     audio.play().catch(error => { if (error.name==='AbortError' || playbackState==='paused' || playbackState==='stopped') return; if (activeTrack && activeTrack.lessonId===lessonId && activeTrack.group===group && activeTrack.name===name && audio.paused) { playbackState='error'; syncPlaybackUI(); } });
   }
+  $('.tabs').addEventListener('keydown', event => {
+    if (!['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) return;
+    const buttons = Array.from(document.querySelectorAll('.tabs .tab'));
+    const i = buttons.indexOf(event.target);
+    if (i === -1) return;
+    event.preventDefault();
+    const next = event.key === 'Home' ? 0 : event.key === 'End' ? buttons.length-1 :
+      (i + (event.key === 'ArrowLeft' ? -1 : 1) + buttons.length) % buttons.length;
+    buttons[next].click();
+    buttons[next].focus();
+  });
   // One delegated handler also works for cards created after a view change.
   document.addEventListener('click', event => {
     const introButton = event.target.closest('[data-intro]');
