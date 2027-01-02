@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>使い方動画｜動画中国語②</title>
+<meta name="description" content="動画中国語②の使い方を、王先生と山本さんが動画で紹介します。">
+<meta name="theme-color" content="#153e45">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='13' fill='%23153e45'/%3E%3Cpath d='M15 17h16c7 0 10 3 10 10v22c-2-3-5-4-10-4H15z' fill='%23e8c980'/%3E%3Cpath d='M49 17H33c-7 0-10 3-10 10v22c2-3 5-4 10-4h16z' fill='%23fff9ec'/%3E%3C/svg%3E">
+
+<style>
+:root{--g-bg:#f7f5ee;--g-card:#fffefa;--g-ink:#17363b;--g-muted:#5f7674;--g-link:#21605d;--g-on:#153e45;--g-on-ink:#f8f7f0;--g-soft:#eaf1eb;--g-font:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","Noto Sans CJK JP",sans-serif;color-scheme:light}
+*{box-sizing:border-box}
+html body{margin:0;background:var(--g-bg);color:var(--g-ink);font:500 16px/1.7 var(--g-font)}
+.g{max-width:960px;margin:0 auto;padding:14px max(16px,env(safe-area-inset-left,0px)) calc(40px + env(safe-area-inset-bottom,0px))}
+.g a{color:var(--g-link);font-weight:700;text-decoration:none;display:inline-flex;align-items:center;gap:6px;min-height:44px}
+.g a:hover{text-decoration:underline}
+.g h1{text-align:left;font-size:clamp(1.6rem,5vw,2.1rem);line-height:1.3;font-weight:800;margin:6px 0 4px}
+.g h2{font-size:1.1rem;line-height:1.5;font-weight:800;margin:24px 0 10px}
+.g p{margin:0}
+.g .lead{color:var(--g-muted);margin-bottom:14px}
+.g video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#1b2740;border-radius:16px}
+.g .note{min-height:1.7em;margin-top:6px;font-size:.9rem;color:var(--g-muted)}
+.g ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:8px}
+.g ol button{display:flex;align-items:center;gap:14px;width:100%;min-height:52px;margin:0;padding:8px 16px;border:0;border-radius:14px;background:var(--g-card);color:var(--g-ink);font:700 1rem/1.4 var(--g-font);text-align:left;cursor:pointer;box-shadow:none}
+.g ol button:hover{background:var(--g-soft)}
+.g ol button[aria-current=true]{background:var(--g-on);color:var(--g-on-ink)}
+.g time{font-variant-numeric:tabular-nums;min-width:2.6em}
+.g :is(a,button):focus-visible{outline:3px solid var(--g-on);outline-offset:3px}
+.g .voice{margin-top:26px;font-size:.84rem;color:var(--g-muted)}
+</style>
+</head>
+<body>
+<main class="g">
+  <a href="../index.html"><span aria-hidden="true">←</span>動画中国語②のトップへ</a>
+  <h1>使い方動画</h1>
+  <p class="lead">はじめての方へ。王先生と山本さんが、使い方を約2分で紹介します。</p>
+  <video id="v" src="guide.mp4" poster="poster.jpg" controls playsinline preload="none"></video>
+  <p class="note" id="note" role="status"></p>
+  <h2>見たいところから見る</h2>
+  <ol>
+    <li><button type="button" data-t="0.00"><time>0:00</time><span>はじめに</span></button></li>
+    <li><button type="button" data-t="16.47"><time>0:16</time><span>課を選ぶ</span></button></li>
+    <li><button type="button" data-t="33.87"><time>0:33</time><span>表現と単語を聞く</span></button></li>
+    <li><button type="button" data-t="55.32"><time>0:55</time><span>単語マップとクイズ</span></button></li>
+    <li><button type="button" data-t="78.03"><time>1:18</time><span>漢字を書く</span></button></li>
+    <li><button type="button" data-t="91.59"><time>1:31</time><span>聴解練習</span></button></li>
+    <li><button type="button" data-t="109.52"><time>1:49</time><span>答えを確認する</span></button></li>
+    <li><button type="button" data-t="129.77"><time>2:09</time><span>速さと記録</span></button></li>
+  </ol>
+  <p class="voice">音声：VOICEVOX:雀松朱司（王先生）、VOICEVOX:春日部つむぎ（山本）</p>
+</main>
+<script>
+// 動画は、再生かどこかの見出しを押したときに、はじめて読み込みます
+(function () {
+  var v = document.getElementById('v'), note = document.getElementById('note'), list = [].slice.call(document.querySelectorAll('[data-t]')), want = 0, loading = false, whole = false;
+  function play() { var p = v.play(); if (p && p.catch) p.catch(function () { if (!loading) note.textContent = '動画の再生ボタンを押してください。'; }); }
+  function jump(t) { v.currentTime = t; play(); }
+  // 途中から読めないサーバーでは、動画を全部読んでから移ります
+  function load() {
+    loading = true; note.textContent = '動画を読み込んでいます…'; v.pause();
+    fetch('guide.mp4').then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (b) {
+      v.addEventListener('loadedmetadata', function () { loading = false; whole = true; note.textContent = ''; jump(want); }, { once: true }); v.src = URL.createObjectURL(b); v.load();
+    }).catch(function () { loading = false; note.textContent = '動画を読み込めませんでした。通信を確認して、もう一度押してください。'; });
+  }
+  function go(t) {
+    want = t; if (loading) return; note.textContent = '';
+    if (v.readyState < 1) { v.addEventListener('loadedmetadata', function () { go(want); }, { once: true }); play(); return; }
+    if (!t || whole || (v.seekable.length && v.seekable.end(0) >= t - .5)) jump(t); else load();
+  }
+  document.addEventListener('click', function (event) {
+    var b = event.target.closest('[data-t]'); if (!b) return;
+    v.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); go(+b.dataset.t);
+  });
+  v.addEventListener('timeupdate', function () { var now = 0; list.forEach(function (b, i) { if (v.currentTime >= b.dataset.t - .05) now = i; }); list.forEach(function (b, i) { b.setAttribute('aria-current', i === now ? 'true' : 'false'); }); });
+  v.addEventListener('error', function () { note.textContent = '動画を読み込めませんでした。通信を確認して、ページを開き直してください。'; });
+})();
+</script>
+</body>
+</html>
